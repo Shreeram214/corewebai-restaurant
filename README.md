@@ -1,5 +1,7 @@
 # CoreWebAI Restaurant – demo website with menu admin
 
+**Live demo:** <https://corewebai-restaurant.pages.dev/>
+
 A premium, mobile-first website for a **fictional** Punjabi / North Indian family restaurant in Sangli, Maharashtra, built as a portfolio demo.
 
 - Plain HTML5, CSS3 and vanilla JavaScript. No framework, no build step, no npm.
