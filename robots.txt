@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /apps-script/
+
+Sitemap: https://corewebai-restaurant.pages.dev/sitemap.xml

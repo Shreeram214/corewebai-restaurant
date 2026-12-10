@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu Admin · CoreWebAI Restaurant</title>
+<meta name="description" content="Private menu editor for the restaurant owner.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6e1e2b">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="admin-header">
+  <div class="container admin-header-inner">
+    <a class="brand" href="index.html" aria-label="CoreWebAI Restaurant – public website">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#6e1e2b"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#e8c890" stroke-width="1.2" stroke-dasharray="2 2.4"/><path d="M24 11c3.6 4.2 6 7.6 6 11.2a6 6 0 0 1-12 0c0-2.2 1-3.9 2.4-5.4.2 1.6 1 2.8 2.3 3.2-.4-3.2.2-5.9 1.3-9z" fill="#c98a2e"/><path d="M14 30.5h20c-.8 3.8-4.6 6.5-10 6.5s-9.2-2.7-10-6.5z" fill="#fbf6ec"/></svg>
+      <span class="brand-text"><span class="brand-name">Menu Admin</span><span class="brand-sub">CoreWebAI Restaurant</span></span>
+    </a>
+    <button id="logout-btn" class="btn btn--ghost btn--small" type="button" hidden>Logout</button>
+  </div>
+</header>
+
+<main id="main" class="admin-main">
+
+  <!-- Shown when SCRIPT_URL in js/config.js is empty -->
+  <section id="setup-view" class="container admin-narrow" hidden aria-labelledby="setup-h">
+    <div class="admin-card">
+      <h1 id="setup-h">Almost ready! Connect your Google Sheet</h1>
+      <p>The menu editor needs the Google Apps Script web address before it can log you in. This is a one-time setup:</p>
+      <ol class="setup-steps">
+        <li>Create a Google Sheet and open <strong>Extensions → Apps Script</strong>.</li>
+        <li>Paste the code from <code>apps-script/Code.gs</code> and run <strong>setupSheet</strong> once.</li>
+        <li>In <strong>Project Settings → Script Properties</strong>, add <code>ADMIN_USER</code> and <code>ADMIN_PASS</code>.</li>
+        <li><strong>Deploy → New deployment → Web app</strong> (Execute as: Me, Who has access: Anyone).</li>
+        <li>Copy the web app URL (ends in <code>/exec</code>) into <code>SCRIPT_URL</code> in <code>js/config.js</code>, then upload the site again.</li>
+      </ol>
+      <p class="muted">The full step-by-step guide is in <strong>README.md</strong>. Until then, the public menu page shows the built-in backup menu, so customers never see an empty page.</p>
+      <a class="btn btn--primary" href="menu.html">View public menu</a>
+    </div>
+  </section>
+
+  <!-- Login -->
+  <section id="login-view" class="container admin-narrow" hidden aria-labelledby="login-h">
+    <form id="login-form" class="admin-card" novalidate>
+      <h1 id="login-h">Owner login</h1>
+      <p class="muted">Log in to update today's menu, prices and availability.</p>
+      <div class="field">
+        <label for="login-user">Username</label>
+        <input id="login-user" name="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="login-pass">Password</label>
+        <div class="pass-wrap">
+          <input id="login-pass" name="pass" type="password" autocomplete="current-password" required>
+          <button id="pass-toggle" class="pass-toggle" type="button" aria-pressed="false" aria-controls="login-pass">Show</button>
+        </div>
+      </div>
+      <p id="login-msg" class="admin-msg" role="alert" hidden></p>
+      <button id="login-btn" class="btn btn--primary btn--block" type="submit">Log in</button>
+      <p class="muted small">Your login is kept only in this browser tab and is cleared when you log out or close the tab.</p>
+    </form>
+  </section>
+
+  <!-- Editor -->
+  <section id="editor-view" hidden aria-labelledby="editor-h">
+    <div class="editor-bar">
+      <div class="container editor-bar-inner">
+        <div class="editor-title">
+          <h1 id="editor-h">Edit menu</h1>
+          <p id="dirty-note" class="dirty-note" hidden>Unsaved changes</p>
+        </div>
+        <button id="save-btn" class="btn btn--primary" type="button">Save all</button>
+      </div>
+      <div class="container">
+        <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="container editor-body">
+      <div id="editor-loading" class="admin-card text-center">Loading menu…</div>
+      <div id="editor-error" class="admin-card" hidden>
+        <p id="editor-error-text" class="admin-msg is-error"></p>
+        <div class="btn-row">
+          <button id="retry-btn" class="btn btn--primary" type="button">Try again</button>
+          <button id="sample-btn" class="btn btn--ghost" type="button">Start from sample menu</button>
+        </div>
+      </div>
+
+      <div id="editor-tips" class="admin-tip" hidden>
+        Tap a dish to edit it. Switch <strong>Available today</strong> off to hide a dish from the public menu.
+        Remember to press <strong>Save all</strong> when you're done.
+      </div>
+      <div id="categories"></div>
+
+      <form id="add-cat-form" class="admin-card add-cat" hidden novalidate>
+        <h2>Add category</h2>
+        <div class="field">
+          <label for="new-cat">Category name</label>
+          <input id="new-cat" type="text" maxlength="60" placeholder="E.g. Soups" autocomplete="off">
+        </div>
+        <p id="add-cat-msg" class="admin-msg is-error" role="alert" hidden></p>
+        <button class="btn btn--saffron btn--block" type="submit">+ Add category</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/menu-data.js" defer></script>
+<script src="js/admin.js" defer></script>
+</body>
+</html>
